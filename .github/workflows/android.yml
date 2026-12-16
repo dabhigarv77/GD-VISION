@@ -1,0 +1,44 @@
+name: Build GD VISION APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gdvision.zip'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -o gdvision.zip -d .
+          test -f gdvision/gradlew
+          test -f gdvision/app/build.gradle
+
+      - name: Build GD VISION APK
+        run: |
+          chmod +x gdvision/gradlew
+          bash gdvision/gradlew -p gdvision --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GD-VISION-APK
+          path: gdvision/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
